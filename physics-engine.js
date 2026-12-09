@@ -670,14 +670,16 @@ window.RAINBOW_PHYSICS = (() => {
   // HIGH-DPI SCIENTIFIC CANVAS PLOTTERS
   // ---------------------------------------------------------------------------
   function setupCanvas(canvas) {
-    // 1.0x logical DPI matches native Windows Tk/Matplotlib pixel density
-    const dpr = 1.0;
+    // Crisp HiDPI backing resolution (~1.75x-2x) so interactive charts & 3D viewer stay sharp
+    const dpr = Math.min(2.25, Math.max(1.75, (window.devicePixelRatio || 1) * 1.12));
     const rect = canvas.getBoundingClientRect();
     const w = Math.max(320, Math.floor(rect.width / 1.12));
     const h = Math.max(240, Math.floor(rect.height / 1.12));
-    if (canvas.width !== w || canvas.height !== h) {
-      canvas.width = w;
-      canvas.height = h;
+    const bw = Math.round(w * dpr);
+    const bh = Math.round(h * dpr);
+    if (canvas.width !== bw || canvas.height !== bh) {
+      canvas.width = bw;
+      canvas.height = bh;
     }
     const ctx = canvas.getContext("2d");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
