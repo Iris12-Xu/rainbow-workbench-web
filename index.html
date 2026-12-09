@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RainbowMC-NN | 成果与计算</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='13' fill='%23dcecf0' stroke='%23145e72' stroke-width='3'/></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="workbench-shell">
+    <!-- Top Header -->
+    <header class="wb-header">
+      <div class="wb-brand">
+        <h1 class="wb-title">RainbowMC-NN</h1>
+        <span class="wb-subtitle" id="wb-subtitle">成果与计算</span>
+      </div>
+      <div class="wb-header-right">
+        <button class="btn" id="btn-lang" type="button">English</button>
+      </div>
+    </header>
+
+    <!-- Main Notebook -->
+    <main class="wb-notebook">
+      <div class="wb-tabs" role="tablist">
+        <button class="wb-tab active" data-tab="catalog" role="tab" id="tab-catalog" type="button">成果</button>
+        <button class="wb-tab" data-tab="workspace" role="tab" id="tab-workspace" type="button">计算</button>
+      </div>
+
+      <!-- TAB 1: Results Catalog -->
+      <section class="wb-pane active" id="pane-catalog">
+        <div class="catalog-grid">
+          <aside class="catalog-nav">
+            <label class="field-label" for="catalog-search" id="lbl-search">搜索成果</label>
+            <input class="text-input" id="catalog-search" type="search" placeholder="">
+            <div class="tree-box" id="catalog-tree"></div>
+          </aside>
+
+          <div class="catalog-detail">
+            <h2 class="detail-heading" id="cat-heading"></h2>
+            <p class="detail-desc" id="cat-desc"></p>
+            <div class="detail-actions">
+              <button class="btn" id="btn-cat-run" type="button">打开跑次</button>
+              <button class="btn" id="btn-cat-enlarge" type="button">放大图</button>
+              <button class="btn" id="btn-cat-copy" type="button">复制复算入口</button>
+              <div id="cat-extra-figs" style="display:flex;gap:4px;margin-left:auto;"></div>
+            </div>
+            <div class="figure-stage">
+              <img id="cat-figure" alt="Scientific figure">
+            </div>
+            <div class="figure-caption">
+              <span id="cat-caption-left"></span>
+              <span id="cat-caption-right"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: Interactive Calculation Workspace -->
+      <section class="wb-pane" id="pane-workspace">
+        <div class="ws-toolbar">
+          <button class="btn btn-primary" id="btn-ws-new" type="button">运行计算…</button>
+          <button class="btn" id="btn-ws-compare" type="button">比较</button>
+          <div class="dropdown-wrap">
+            <button class="btn" id="btn-ws-more" type="button">更多… ▾</button>
+            <div class="dropdown-menu" id="ws-more-menu">
+              <button class="dropdown-item" id="btn-ws-3d" type="button">打开三维查看器</button>
+              <button class="dropdown-item" id="btn-ws-csv" type="button">导出 CSV</button>
+              <button class="dropdown-item" id="btn-ws-json" type="button">导出 JSON</button>
+              <button class="dropdown-item" id="btn-ws-delete" type="button">删除跑次</button>
+              <button class="dropdown-item" id="btn-ws-reset" type="button">重置示例</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ws-grid">
+          <aside class="ws-left">
+            <h2 class="ws-section-title" id="lbl-ws-library">实验库</h2>
+            <div class="run-list-panel">
+              <div class="run-list-header">
+                <span id="lbl-col-run">跑次</span>
+                <span id="lbl-col-state">状态</span>
+              </div>
+              <div class="run-list-body" id="run-list-body"></div>
+            </div>
+            <div class="ws-left-footer" id="ws-left-footer"></div>
+          </aside>
+
+          <div class="ws-right">
+            <h2 class="ws-run-heading" id="ws-run-heading"></h2>
+            <div class="ws-run-sub" id="ws-run-sub"></div>
+            <div class="sub-tabs" role="tablist">
+              <button class="sub-tab active" data-subtab="plot" id="subtab-plot" type="button">图表</button>
+              <button class="sub-tab" data-subtab="summary" id="subtab-summary" type="button">摘要</button>
+              <button class="sub-tab" data-subtab="data" id="subtab-data" type="button">数据</button>
+            </div>
+
+            <div class="sub-pane active" id="subpane-plot">
+              <div class="quick-controls" id="ws-quick-controls"></div>
+              <div class="canvas-wrap">
+                <canvas id="ws-canvas"></canvas>
+              </div>
+            </div>
+
+            <div class="sub-pane" id="subpane-summary">
+              <div class="summary-grid" id="ws-metrics-grid"></div>
+              <pre class="json-box" id="ws-json-box"></pre>
+            </div>
+
+            <div class="sub-pane" id="subpane-data">
+              <div class="table-scroll">
+                <table class="data-table" id="ws-data-table"></table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Status Bar -->
+    <footer class="wb-statusbar">
+      <span id="status-left">就绪</span>
+      <span id="status-right">RainbowMC-NN</span>
+    </footer>
+  </div>
+
+  <!-- MODAL: New Run (新建计算) -->
+  <div class="modal-backdrop" id="modal-new-run">
+    <div class="modal-window">
+      <div class="modal-titlebar">
+        <span id="modal-new-title">新建计算</span>
+        <button class="modal-close" data-close="modal-new-run" type="button">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid" id="new-run-form">
+          <label for="nr-kind" id="lbl-nr-kind">计算模块</label>
+          <select class="select-input" id="nr-kind"></select>
+
+          <label for="nr-label" id="lbl-nr-label">跑次名称</label>
+          <input class="text-input" id="nr-label" type="text" placeholder="自动命名">
+        </div>
+        <div class="form-grid" id="nr-dynamic-params" style="margin-top:8px;"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" data-close="modal-new-run" id="btn-nr-cancel" type="button">取消</button>
+        <button class="btn btn-primary" id="btn-nr-submit" type="button">开始计算</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: 3D Drop Ray Viewer -->
+  <div class="modal-backdrop" id="modal-3d">
+    <div class="modal-window viewer3d-modal">
+      <div class="modal-titlebar">
+        <span id="modal-3d-title">三维水滴光路查看器</span>
+        <button class="modal-close" data-close="modal-3d" type="button">×</button>
+      </div>
+      <div class="viewer3d-body">
+        <div class="quick-controls" id="viewer3d-controls"></div>
+        <div class="canvas-wrap">
+          <canvas id="canvas-3d"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Figure Lightbox -->
+  <div class="modal-backdrop" id="modal-lightbox">
+    <div class="modal-window lightbox-modal">
+      <div class="modal-titlebar">
+        <span id="modal-lb-title">放大图</span>
+        <button class="modal-close" data-close="modal-lightbox" type="button">×</button>
+      </div>
+      <div class="lightbox-body">
+        <img id="lb-img" alt="Enlarged scientific figure">
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="catalog-data.js"></script>
+  <script src="physics-engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
